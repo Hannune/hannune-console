@@ -257,7 +257,11 @@ export default function PrivacyPage() {
       </p>
 
       <h2>11. Cookies</h2>
-      <p>Our websites use two kinds of cookies:</p>
+      <p>
+        See our <a href="/cookies">Cookie Policy</a> for the exact cookies we
+        set and how to accept or reject them. In summary, our websites use two
+        kinds of cookies:
+      </p>
       <ul>
         <li>
           <strong>Essential cookies</strong> required for authentication and

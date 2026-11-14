@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
+import GoogleAnalytics from "@/components/google-analytics";
+import CookieConsent from "@/components/cookie-consent";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -87,9 +88,6 @@ const STRUCTURED_DATA = {
   ],
 };
 
-// 방문 집계 (2026-10-25 사장님 지시로 전 서비스 적용, 이 화면만 빠져 있었다).
-const GA_ID = "G-N1RSRJSC5X";
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -107,16 +105,12 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="ga-setup" strategy="afterInteractive">
-          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
-        </Script>
+        {/* 동의 전에는 이 안의 스크립트가 아예 실행되지 않는다 (쿠키 동의 배너와 쌍, 2026-11-14). */}
+        <GoogleAnalytics />
         <SiteHeader />
         {children}
         <SiteFooter />
+        <CookieConsent />
       </body>
     </html>
   );

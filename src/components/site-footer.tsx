@@ -14,6 +14,9 @@ export default function SiteFooter() {
           <Link href="/refund" className="hover:text-gray-700">
             Refund Policy
           </Link>
+          <Link href="/cookies" className="hover:text-gray-700">
+            Cookie Policy
+          </Link>
           <Link
             href="https://hannune.ai"
             className="hover:text-gray-700"
