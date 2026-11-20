@@ -23,10 +23,13 @@ function currentMonthUTC(): string {
 
 export default async function ServiceDashboard({
   params,
+  searchParams,
 }: {
   params: Promise<{ service: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { service } = await params;
+  const { plan } = await searchParams;
   const svc = getService(service);
   if (!svc) notFound();
 
@@ -46,6 +49,13 @@ export default async function ServiceDashboard({
   const account = acctSvc ?? { tier: "free", polar_customer_id: null, cancel_at_period_end: false };
   const tierId = account.tier ?? "free";
   const tier = svc.tiers.find((t) => t.id === tierId) ?? svc.tiers[0];
+  // 공개 화면에서 유료 요금제를 고른 뒤 가입한 사람은 `?plan=<tier>` 를 들고
+  // 여기에 도착한다. 그 요금제 칸을 눈에 띄게 하고 결제로 가는 단추를 가리킨다.
+  // 값이 없는 요금제, 무료, 문의 요금제, 지금 쓰는 요금제면 무시한다.
+  const requestedPlan = typeof plan === "string" ? plan : undefined;
+  const requestedTier = svc.tiers.find(
+    (t) => t.id === requestedPlan && !t.contactSales && t.priceUsd > 0 && t.id !== tierId,
+  );
 
   // keys for this user + service (RLS: own rows only)
   const { data: allKeys } = await supabase
@@ -125,6 +135,7 @@ export default async function ServiceDashboard({
         <PlanSelector
           service={svc.slug}
           currentTier={tierId}
+          preselectedTier={requestedTier?.id}
           canManage={Boolean(account?.polar_customer_id)}
           tiers={svc.tiers.map((t) => ({
             id: t.id,

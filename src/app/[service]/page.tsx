@@ -32,7 +32,7 @@ export default async function ServicePage({
         <p className="mt-4 max-w-2xl text-base text-gray-600">{svc.description}</p>
         <div className="mt-6 flex gap-3">
           <Link
-            href={`/login?next=/dashboard/${svc.slug}`}
+            href={`/signup?next=/dashboard/${svc.slug}`}
             className="rounded-lg bg-olive px-5 py-2.5 text-sm font-medium text-cream hover:bg-olive-hover"
           >
             Get API key
@@ -44,6 +44,15 @@ export default async function ServicePage({
             Docs
           </Link>
         </div>
+        <p className="mt-3 text-sm text-gray-500">
+          Already have an account?{" "}
+          <Link
+            href={`/login?next=/dashboard/${svc.slug}`}
+            className="text-olive-hover underline"
+          >
+            Sign in
+          </Link>
+        </p>
         <p className="mt-3 font-mono text-xs text-gray-400">{svc.apiBaseUrl}</p>
       </header>
 
@@ -84,7 +93,11 @@ export default async function ServicePage({
                 </a>
               ) : (
                 <Link
-                  href={`/login?next=/dashboard/${svc.slug}`}
+                  href={
+                    t.priceUsd === 0
+                      ? `/signup?next=/dashboard/${svc.slug}`
+                      : `/signup?next=${encodeURIComponent(`/dashboard/${svc.slug}?plan=${t.id}`)}`
+                  }
                   className="mt-6 rounded-lg border border-olive/25 px-4 py-2 text-center text-sm font-medium hover:border-olive/40"
                 >
                   {t.priceUsd === 0 ? "Start free" : "Choose"}

@@ -21,11 +21,13 @@ export default function PlanSelector({
   currentTier,
   tiers,
   canManage,
+  preselectedTier,
 }: {
   service: string;
   currentTier: string;
   tiers: PlanTier[];
   canManage: boolean;
+  preselectedTier?: string;
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +75,13 @@ export default function PlanSelector({
       </div>
 
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {preselectedTier && (
+        <p className="mt-2 text-sm text-gray-600">
+          You picked the{" "}
+          {tiers.find((t) => t.id === preselectedTier)?.name ?? preselectedTier}{" "}
+          plan. Press Choose below to go to checkout.
+        </p>
+      )}
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiers.map((t) => {
@@ -82,7 +91,11 @@ export default function PlanSelector({
             <div
               key={t.id}
               className={`flex flex-col rounded-lg border p-4 ${
-                isCurrent ? "border-olive" : "border-olive/15"
+                isCurrent
+                  ? "border-olive"
+                  : t.id === preselectedTier
+                    ? "border-olive ring-2 ring-olive/30"
+                    : "border-olive/15"
               }`}
             >
               <div className="font-medium">{t.name}</div>

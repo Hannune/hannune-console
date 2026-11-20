@@ -170,7 +170,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         {isSignup ? (
           <>
             Already have an account?{" "}
-            <Link href="/login" className="font-medium text-olive underline">
+            <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-medium text-olive underline">
               Sign in
             </Link>
           </>
@@ -178,7 +178,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <>
             Don&apos;t have an account?{" "}
             <Link
-              href="/signup"
+              href={`/signup?next=${encodeURIComponent(next)}`}
               className="font-medium text-olive underline"
             >
               Create one

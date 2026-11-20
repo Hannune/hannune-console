@@ -60,7 +60,7 @@ export default async function DocsPage({
       <p className="mt-2 text-gray-600">
         All requests require an API key as a Bearer token. Create a key in your{" "}
         <Link
-          href={`/login?next=/dashboard/${svc.slug}`}
+          href={`/signup?next=/dashboard/${svc.slug}`}
           className="text-olive-hover underline"
         >
           dashboard
@@ -200,11 +200,20 @@ export default async function DocsPage({
 
       <div className="mt-10">
         <Link
-          href={`/login?next=/dashboard/${svc.slug}`}
+          href={`/signup?next=/dashboard/${svc.slug}`}
           className="rounded-lg bg-olive px-5 py-2.5 text-sm font-medium text-cream hover:bg-olive-hover"
         >
           Get an API key
         </Link>
+        <p className="mt-3 text-sm text-gray-500">
+          Already have an account?{" "}
+          <Link
+            href={`/login?next=/dashboard/${svc.slug}`}
+            className="text-olive-hover underline"
+          >
+            Sign in
+          </Link>
+        </p>
       </div>
     </main>
   );
