@@ -9,10 +9,22 @@ export function generateStaticParams() {
 
 export default async function ServicePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ service: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { service } = await params; // Next 16: params is async
+  const query = await searchParams;
+  const utmParams = new URLSearchParams();
+  for (const key of ["utm_source", "utm_medium", "utm_campaign"] as const) {
+    const values = query[key];
+    if (typeof values === "string") utmParams.append(key, values);
+    else if (values) values.forEach((value) => utmParams.append(key, value));
+  }
+  const utmSuffix = utmParams.toString();
+  const signupHref = (href: string) =>
+    utmSuffix ? `${href}&${utmSuffix}` : href;
   const svc = getService(service);
   if (!svc) notFound();
 
@@ -32,7 +44,7 @@ export default async function ServicePage({
         <p className="mt-4 max-w-2xl text-base text-gray-600">{svc.description}</p>
         <div className="mt-6 flex gap-3">
           <Link
-            href={`/signup?next=/dashboard/${svc.slug}`}
+            href={signupHref(`/signup?next=/dashboard/${svc.slug}`)}
             className="rounded-lg bg-olive px-5 py-2.5 text-sm font-medium text-cream hover:bg-olive-hover"
           >
             Get API key
@@ -95,8 +107,8 @@ export default async function ServicePage({
                 <Link
                   href={
                     t.priceUsd === 0
-                      ? `/signup?next=/dashboard/${svc.slug}`
-                      : `/signup?next=${encodeURIComponent(`/dashboard/${svc.slug}?plan=${t.id}`)}`
+                      ? signupHref(`/signup?next=/dashboard/${svc.slug}`)
+                      : signupHref(`/signup?next=${encodeURIComponent(`/dashboard/${svc.slug}?plan=${t.id}`)}`)
                   }
                   className="mt-6 rounded-lg border border-olive/25 px-4 py-2 text-center text-sm font-medium hover:border-olive/40"
                 >

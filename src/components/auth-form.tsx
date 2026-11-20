@@ -27,11 +27,17 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     const supabase = createClient();
 
     if (mode === "signup") {
+      const utmData: Record<string, string> = {};
+      for (const key of ["utm_source", "utm_medium", "utm_campaign"] as const) {
+        const value = searchParams.get(key);
+        if (value !== null && value.length > 0 && value.length <= 200) utmData[key] = value;
+      }
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+          data: utmData,
         },
       });
       if (error) {
