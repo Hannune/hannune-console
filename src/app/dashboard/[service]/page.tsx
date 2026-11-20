@@ -39,11 +39,11 @@ export default async function ServiceDashboard({
   // account_services 의 (account, service) row -> 그 service 의 tier.
   const { data: acctSvc } = await supabase
     .from("account_services")
-    .select("tier, polar_customer_id")
+    .select("tier, polar_customer_id, cancel_at_period_end")
     .eq("account_id", user.id)
     .eq("service", svc.slug)
     .maybeSingle();
-  const account = acctSvc ?? { tier: "free", polar_customer_id: null };
+  const account = acctSvc ?? { tier: "free", polar_customer_id: null, cancel_at_period_end: false };
   const tierId = account.tier ?? "free";
   const tier = svc.tiers.find((t) => t.id === tierId) ?? svc.tiers[0];
 
@@ -117,6 +117,11 @@ export default async function ServiceDashboard({
 
       {/* plans */}
       <section className="mt-8">
+        {account.cancel_at_period_end && (
+          <p className="mb-4 text-sm text-gray-500">
+            Your subscription is set to end at the close of the current billing period. You keep {tier.name} access until then.
+          </p>
+        )}
         <PlanSelector
           service={svc.slug}
           currentTier={tierId}

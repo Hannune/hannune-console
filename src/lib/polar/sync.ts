@@ -1,146 +1,99 @@
-/**
- * Polar subscription webhook -> Supabase 동기화. Server-only (service_role).
- *
- * Multi-service: tier 는 account_services (account_id, service) 에 박힘.
- * 옛 accounts.tier 단일 컬럼은 안 건드림 (legacy, 옛 ER API 코드와 호환용).
- */
+/** Polar subscription webhooks synchronize account tiers and live key snapshots. */
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolveTierByProductId } from "@/lib/polar/products";
+import { pickSubscription, planGrant, planRevoke, planRefund, type RevokePlan } from "./tier-plan";
 
-type AnySub = Record<string, unknown> & {
-  id?: string;
-  status?: string;
-  productId?: string;
-  product_id?: string;
-  customerId?: string;
-  customer_id?: string;
-  customerExternalId?: string;
-  currentPeriodEnd?: string | Date | null;
-  current_period_end?: string | Date | null;
-  cancelAtPeriodEnd?: boolean;
-  cancel_at_period_end?: boolean;
-  customer?: {
-    id?: string | null;
-    externalId?: string | null;
-    external_id?: string | null;
-  } | null;
-};
-
-function pick(sub: AnySub) {
-  const productId = sub.productId ?? sub.product_id;
-  const polarCustomerId = sub.customerId ?? sub.customer_id ?? sub.customer?.id;
-  const externalId =
-    sub.customerExternalId ??
-    sub.customer?.externalId ??
-    sub.customer?.external_id;
-  const periodEndRaw = sub.currentPeriodEnd ?? sub.current_period_end ?? null;
-  const periodEnd =
-    periodEndRaw instanceof Date
-      ? periodEndRaw.toISOString()
-      : (periodEndRaw as string | null);
-  return {
-    subscriptionId: sub.id,
-    status: sub.status,
-    productId,
-    polarCustomerId,
-    externalId,
-    periodEnd,
-  };
+type Admin = ReturnType<typeof createAdminClient>;
+function recordError(errors: string[], operation: string, accountId: string, service: string | null, error: { message: string } | null): void {
+  if (!error) return;
+  const message = `${operation}: account ${accountId}, service ${service ?? "unknown"}: ${error.message}`;
+  console.error(message);
+  errors.push(message);
 }
-
-/** active -> account_services 의 그 service 의 tier 박음. */
-export async function grantSubscription(sub: AnySub): Promise<void> {
-  const { subscriptionId, productId, polarCustomerId, externalId, periodEnd } =
-    pick(sub);
-  if (!externalId || !productId) return;
-  const mapping = resolveTierByProductId(productId);
-  if (!mapping) return;
-
-  const admin = createAdminClient();
-
-  // account_services 의 그 (account, service) row upsert.
-  await admin.from("account_services").upsert(
-    {
-      account_id: externalId,
-      service: mapping.service,
-      tier: mapping.tier,
-      polar_customer_id: polarCustomerId ?? null,
-      polar_subscription_id: subscriptionId ?? null,
-      cancel_at_period_end: false,
-    },
-    { onConflict: "account_id,service" },
-  );
-
-  // subscriptions 테이블 (옛 ER API 와 호환). 한 sub 당 1 row.
-  await admin.from("subscriptions").upsert(
-    {
-      account_id: externalId,
-      service: mapping.service,
-      polar_subscription_id: subscriptionId ?? null,
-      tier: mapping.tier,
-      status: "active",
-      current_period_end: periodEnd,
-    },
-    { onConflict: "polar_subscription_id" },
-  );
+function finish(errors: string[]): void {
+  if (errors.length) throw new Error(errors.join("; "));
 }
-
-/** revoked -> 그 service 만 free 로 drop. 다른 service tier 는 그대로. */
-export async function revokeSubscription(sub: AnySub): Promise<void> {
-  const { subscriptionId, productId, externalId } = pick(sub);
-  if (!externalId) return;
-  const admin = createAdminClient();
-
-  let service: string | undefined;
-  if (productId) {
-    const mapping = resolveTierByProductId(productId);
-    service = mapping?.service;
-  }
-  if (!service && subscriptionId) {
-    // productId 없으면 subscription_id 로 service 역추적
-    const { data } = await admin
-      .from("account_services")
-      .select("service")
-      .eq("polar_subscription_id", subscriptionId)
-      .limit(1)
-      .maybeSingle();
-    service = data?.service;
-  }
-
+async function findService(admin: Admin, plan: RevokePlan, errors: string[]): Promise<string | null> {
+  if (plan.service || !plan.subscriptionId) return plan.service;
+  const { data, error } = await admin.from("account_services").select("service")
+    .eq("polar_subscription_id", plan.subscriptionId).limit(1).maybeSingle();
+  recordError(errors, "service lookup", plan.accountId, null, error);
+  return data?.service ?? null;
+}
+async function downgrade(admin: Admin, plan: RevokePlan, status: string): Promise<void> {
+  const errors: string[] = [];
+  const service = await findService(admin, plan, errors);
   if (service) {
-    await admin
-      .from("account_services")
-      .update({
-        tier: "free",
-        polar_subscription_id: null,
-        cancel_at_period_end: false,
-      })
-      .eq("account_id", externalId)
-      .eq("service", service);
+    const { error: serviceError } = await admin.from("account_services")
+      .update({ tier: "free", polar_subscription_id: null, cancel_at_period_end: false })
+      .eq("account_id", plan.accountId).eq("service", service);
+    recordError(errors, "account_services downgrade", plan.accountId, service, serviceError);
+    const { error: keyError } = await admin.from("api_keys").update({ tier: "free" })
+      .eq("account_id", plan.accountId).eq("service", service).is("revoked_at", null);
+    recordError(errors, "api_keys downgrade", plan.accountId, service, keyError);
   }
-
-  if (subscriptionId) {
-    await admin
-      .from("subscriptions")
-      .update({ status: "revoked" })
-      .eq("polar_subscription_id", subscriptionId);
+  if (plan.subscriptionId) {
+    const { error } = await admin.from("subscriptions").update({ status })
+      .eq("polar_subscription_id", plan.subscriptionId);
+    recordError(errors, "subscriptions status", plan.accountId, service, error);
   }
+  finish(errors);
 }
-
-/** 예약 cancel (period end 까지 tier 유지). cancel_at_period_end 만 마킹. */
-export async function markCanceled(sub: AnySub): Promise<void> {
-  const { subscriptionId } = pick(sub);
+/** Grant the account tier and synchronize active key snapshots. */
+export async function grantSubscription(sub: Record<string, unknown>): Promise<void> {
+  const plan = planGrant(sub, resolveTierByProductId);
+  if (!plan) return;
+  const admin = createAdminClient();
+  const errors: string[] = [];
+  const { error: serviceError } = await admin.from("account_services").upsert({
+    account_id: plan.accountId, service: plan.service, tier: plan.tier,
+    polar_customer_id: plan.polarCustomerId, polar_subscription_id: plan.subscriptionId,
+    cancel_at_period_end: false,
+  }, { onConflict: "account_id,service" });
+  recordError(errors, "account_services grant", plan.accountId, plan.service, serviceError);
+  const { error: subscriptionError } = await admin.from("subscriptions").upsert({
+    account_id: plan.accountId, service: plan.service, polar_subscription_id: plan.subscriptionId,
+    tier: plan.tier, status: "active", current_period_end: plan.periodEnd,
+  }, { onConflict: "polar_subscription_id" });
+  recordError(errors, "subscriptions grant", plan.accountId, plan.service, subscriptionError);
+  const { error: keyError } = await admin.from("api_keys").update({ tier: plan.tier })
+    .eq("account_id", plan.accountId).eq("service", plan.service).is("revoked_at", null);
+  recordError(errors, "api_keys grant", plan.accountId, plan.service, keyError);
+  if (plan.polarCustomerId) {
+    const { error } = await admin.from("accounts").update({ polar_customer_id: plan.polarCustomerId })
+      .eq("id", plan.accountId);
+    recordError(errors, "accounts customer", plan.accountId, plan.service, error);
+  }
+  finish(errors);
+}
+/** Downgrade a revoked subscription and its live key snapshots. */
+export async function revokeSubscription(sub: Record<string, unknown>): Promise<void> {
+  const plan = planRevoke(sub, resolveTierByProductId);
+  if (!plan) return;
+  await downgrade(createAdminClient(), plan, "revoked");
+}
+/** Record a scheduled cancellation while paid access remains active. */
+export async function markCanceled(sub: Record<string, unknown>): Promise<void> {
+  const { subscriptionId, externalId } = pickSubscription(sub);
   if (!subscriptionId) return;
   const admin = createAdminClient();
-
-  await admin
-    .from("account_services")
-    .update({ cancel_at_period_end: true })
-    .eq("polar_subscription_id", subscriptionId);
-
-  await admin
-    .from("subscriptions")
-    .update({ status: "canceled" })
-    .eq("polar_subscription_id", subscriptionId);
+  const errors: string[] = [];
+  // 해지 예약은 기간 끝까지 유료 등급을 유지하므로 열쇠 사본은 건드리지 않는다.
+  // 기간이 끝나 subscription.revoked 가 오면 revokeSubscription 이 등급을 내린다.
+  const { error: serviceError } = await admin.from("account_services")
+    .update({ cancel_at_period_end: true }).eq("polar_subscription_id", subscriptionId);
+  recordError(errors, "account_services cancel", externalId ?? "unknown", null, serviceError);
+  const { error: subscriptionError } = await admin.from("subscriptions")
+    .update({ status: "canceled" }).eq("polar_subscription_id", subscriptionId);
+  recordError(errors, "subscriptions cancel", externalId ?? "unknown", null, subscriptionError);
+  finish(errors);
+}
+/** Remove paid access immediately for a full subscription refund. */
+export async function refundSubscription(order: Record<string, unknown>): Promise<void> {
+  // 전액 환불은 유료 접근을 즉시 끊는다. 부분 환불은 건드리지 않는다.
+  // subscription.revoked 도 오면 두 처리기가 같은 결과를 만들어 중복 처리해도 안전하다.
+  const plan = planRefund(order, resolveTierByProductId);
+  if (!plan) return;
+  await downgrade(createAdminClient(), plan, "refunded");
 }
