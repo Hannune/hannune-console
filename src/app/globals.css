@@ -29,3 +29,147 @@ body {
   font-family: var(--font-sans);
   line-height: 1.6;
 }
+
+/* Style 6 surfaces and controls. Keep the existing English font stack. */
+:root {
+  --color-light: #EBEDDF;
+  --color-dark: #333A2F;
+  --color-accent: #7A8270;
+  --color-hover: #5A6250;
+  --color-white: #ffffff;
+  --color-pop: #B84A00;
+  --color-pop-hover: #9A3E00;
+  --card-tint: #f5f6ef;
+  --card-shadow: 0 30px 78px rgba(51, 58, 47, 0.17), 0 8px 24px rgba(51, 58, 47, 0.09);
+  --card-border: rgba(51, 58, 47, 0.08);
+  --radius-scale: 1;
+  --radius-panel: calc(16px * var(--radius-scale));
+  --radius-panel-mobile: calc(14px * var(--radius-scale));
+  --radius-card: calc(14px * var(--radius-scale));
+  --radius-fact: calc(11px * var(--radius-scale));
+  --radius-figure: calc(13px * var(--radius-scale));
+  --radius-figure-mobile: calc(10px * var(--radius-scale));
+  --radius-input: calc(7px * var(--radius-scale));
+  --radius-small: calc(4px * var(--radius-scale));
+  --radius-base-card: calc(6px * var(--radius-scale));
+}
+
+html, body { min-width: 0; }
+body { overflow-x: clip; }
+
+.style6-header {
+  margin: 12px clamp(1rem, 3vw, 2rem) 0;
+  background: var(--color-white);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 12px 38px rgba(51, 58, 47, 0.14);
+}
+.style6-logo { display: block; height: 30px; width: auto; max-width: 100%; }
+
+body > main {
+  min-width: 0;
+  width: calc(100% - 2rem);
+  margin-top: 32px;
+  margin-bottom: 32px;
+  padding: clamp(1.7rem, 4vw, 3.5rem);
+  background: var(--color-white);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--card-shadow);
+}
+
+.style6-footer {
+  width: min(1200px, calc(100% - 2rem));
+  margin-right: auto;
+  margin-left: auto;
+  margin-bottom: 32px;
+  padding: 1.75rem clamp(1.7rem, 4vw, 3.5rem);
+  color: var(--color-dark);
+  background: var(--color-white);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--card-shadow);
+}
+.style6-footer a { color: var(--color-dark); }
+.style6-footer a:hover { color: var(--color-hover); }
+
+body > main :is(a, div, section, article)[class*="border-olive/15"],
+body > main :is(a, div, section, article)[class*="border-olive/25"] {
+  background: var(--card-tint);
+  border-color: var(--card-border);
+  border-radius: var(--radius-card);
+}
+body > main a[class*="border-olive"]:hover { border-color: var(--color-accent); }
+body > main .style6-card {
+  min-width: 0;
+  background: var(--card-tint);
+  border-radius: var(--radius-card);
+}
+body > main :is(input, textarea) {
+  min-width: 0;
+  background: var(--color-white);
+  border-color: var(--color-accent);
+  border-radius: var(--radius-input);
+  font-size: 1.05rem;
+}
+body > main label { font-size: 1.05rem; }
+body > main :is(button, a)[class*="rounded-md"],
+body > main :is(button, a)[class*="rounded-lg"],
+.style6-footer :is(button, a)[class*="rounded"] {
+  border-radius: 999px;
+}
+body > main :is(button, a)[class*="bg-olive"]:not([class*="hover:bg-olive/5"]),
+.bg-olive[class*="hover:bg-olive-hover"] {
+  background: var(--color-pop);
+  color: var(--color-white);
+}
+body > main :is(button, a)[class*="bg-olive"]:not([class*="hover:bg-olive/5"]):hover,
+.bg-olive[class*="hover:bg-olive-hover"]:hover { background: var(--color-pop-hover); }
+body > main :is(button, a)[class*="hover:bg-olive/5"]:hover { background: var(--card-tint); }
+
+body .text-gray-400, body .text-gray-500, body .text-gray-600, body .text-gray-700,
+body .text-green-700, body .text-green-800 { color: var(--color-accent); }
+body .text-red-600 { color: var(--color-pop); }
+body .bg-gray-50, body .bg-gray-100, body .bg-green-50 { background: var(--card-tint); }
+body .border-gray-200, body .border-gray-300, body .border-green-300 { border-color: var(--card-border); }
+body .hover\:text-gray-700:hover, body .hover\:text-gray-900:hover,
+body .hover\:text-gray-600:hover { color: var(--color-hover); }
+body .hover\:bg-gray-50:hover, body .hover\:bg-gray-100:hover { background: var(--card-tint); }
+
+body > main .prose { --tw-prose-body: var(--color-dark); --tw-prose-headings: var(--color-dark); --tw-prose-links: var(--color-hover); --tw-prose-bold: var(--color-dark); }
+body > main pre { background: var(--color-dark); color: var(--color-light); border-radius: var(--radius-card); }
+body > main table { min-width: 0; }
+body > main :is(code, pre) { overflow-wrap: anywhere; }
+body > main :is(nav, footer) { color: var(--color-accent); }
+body > main footer { border-color: var(--card-border); }
+body > main [class*="not-prose"] { background: var(--card-tint); border-radius: var(--radius-card); }
+
+body [role="dialog"][aria-label="Cookie consent"] {
+  margin: 0 1rem 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--card-shadow);
+}
+body [role="dialog"][aria-label="Cookie consent"] button { border-radius: 999px; }
+body [role="dialog"][aria-label="Cookie consent"] button[class*="bg-olive"] {
+  background: var(--color-pop);
+  color: var(--color-white);
+}
+body [role="dialog"][aria-label="Cookie consent"] button[class*="bg-olive"]:hover { background: var(--color-pop-hover); }
+
+@media (max-width: 860px) {
+  body > main .lg\:grid-cols-4, body > main .lg\:grid-cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .style6-header { margin: 8px 10px 0; border-radius: var(--radius-panel-mobile); }
+  .style6-header > div { min-height: 62px; padding-inline: 1rem; }
+  .style6-logo { height: 22px; }
+  body > main { width: calc(100% - 20px); margin-top: 24px; margin-bottom: 24px; padding: 1.5rem; border-radius: var(--radius-panel-mobile); }
+  .style6-footer { width: calc(100% - 20px); margin-bottom: 24px; padding: 1.5rem; border-radius: var(--radius-panel-mobile); }
+  body > main .lg\:grid-cols-4, body > main .lg\:grid-cols-5 { grid-template-columns: minmax(0, 1fr); }
+  body > main form[class*="flex"] { flex-wrap: wrap; }
+  body > main form[class*="flex"] input { flex-basis: 100%; }
+  body > main table { display: block; overflow-x: auto; }
+  body [role="dialog"][aria-label="Cookie consent"] { margin: 0 10px 10px; padding: 1rem; }
+  body [role="dialog"][aria-label="Cookie consent"] div[class*="shrink-0"] { flex-wrap: wrap; }
+}

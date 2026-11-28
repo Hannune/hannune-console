@@ -90,7 +90,7 @@ export default function PlanSelector({
           return (
             <div
               key={t.id}
-              className={`flex flex-col rounded-lg border p-4 ${
+              className={`style6-card flex flex-col rounded-lg border p-4 ${
                 isCurrent
                   ? "border-olive"
                   : t.id === preselectedTier
