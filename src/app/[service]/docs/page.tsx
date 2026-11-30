@@ -49,7 +49,7 @@ export default async function DocsPage({
       </nav>
 
       <h1 className="mt-6 text-3xl font-semibold tracking-tight">
-        {svc.name} API reference
+        {svc.name} reference
       </h1>
       <p className="mt-2 text-gray-600">{svc.description}</p>
 

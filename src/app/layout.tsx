@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s | Hannune Console",
   },
   description:
-    "Get API keys for Hannune's Entity Resolution service and manage your plan. Free tier, no setup required.",
+    "Get API keys and manage billing for Hannune's Entity Resolution API. It's free to start, no setup needed.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

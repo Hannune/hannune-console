@@ -96,7 +96,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       return;
     }
     setNotice(
-      "Check your inbox for a sign-in link.",
+      "Magic link sent. Check your inbox.",
     );
     setLoading(false);
   }
@@ -168,7 +168,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           disabled={loading}
           className="mt-3 w-full rounded-md border border-olive/25 px-3 py-2 text-sm font-medium text-olive hover:bg-olive/5 disabled:opacity-50"
         >
-          Sign in with magic link instead
+          Sign in with magic link
         </button>
       )}
 
