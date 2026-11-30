@@ -15,7 +15,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // /auth/callback 이 이메일 확인 실패 시 ?error=auth_callback_failed 를 달고 여기로 돌려보낸다.
+  const [error, setError] = useState<string | null>(
+    searchParams.get("error") === "auth_callback_failed"
+      ? "That confirmation or magic link is invalid or has expired. Please sign in again or request a new link."
+      : null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
