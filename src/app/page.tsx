@@ -8,7 +8,7 @@ export default function Home() {
       <header className="mb-12">
         <h1 className="text-3xl font-semibold tracking-tight">Hannune Console</h1>
         <p className="mt-2 text-base text-gray-500">
-          APIs and services by Hannune. One account, all services.
+          Your API keys and plans, one place.
         </p>
       </header>
 

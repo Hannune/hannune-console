@@ -1,7 +1,7 @@
 import LegalShell from "@/components/legal-shell";
 
 export const metadata = {
-  title: "Terms of Service — Hannune",
+  title: "Terms of Service | Hannune",
   description:
     "Terms of Service for Hannune's Entity Resolution API. Governing law: Republic of Korea.",
 };

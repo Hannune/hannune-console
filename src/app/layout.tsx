@@ -23,24 +23,24 @@ const SITE_URL = "https://app.hannune.ai";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Hannune Console — Entity Resolution API",
-    template: "%s — Hannune Console",
+    default: "Hannune Console | Entity Resolution API",
+    template: "%s | Hannune Console",
   },
   description:
-    "Sign up for Hannune's Entity Resolution API, manage API keys and plans. Cross-lingual entity matching for Korean and English records.",
+    "Get API keys for Hannune's Entity Resolution service and manage your plan. Free tier, no setup required.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: SITE_URL,
     siteName: "Hannune Console",
-    title: "Hannune Console — Entity Resolution API",
+    title: "Hannune Console | Entity Resolution API",
     description:
       "Resolve different spellings and languages of the same entity to one record. Free tier, no self-hosting.",
     images: [{ url: "/logo.png", width: 512, height: 512, alt: "Hannune" }],
   },
   twitter: {
     card: "summary",
-    title: "Hannune Console — Entity Resolution API",
+    title: "Hannune Console | Entity Resolution API",
     description:
       "Resolve different spellings and languages of the same entity to one record. Free tier, no self-hosting.",
     images: ["/logo.png"],

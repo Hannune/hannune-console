@@ -53,7 +53,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         return;
       }
       setNotice(
-        "Check your email. Click the confirm link in your inbox to sign in automatically.",
+        "Check your inbox for a confirmation link.",
       );
       setLoading(false);
       return;
@@ -96,7 +96,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       return;
     }
     setNotice(
-      "Check your email. Click the magic link in your inbox to sign in automatically.",
+      "Check your inbox for a sign-in link.",
     );
     setLoading(false);
   }
@@ -110,7 +110,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       </h1>
       <p className="mt-2 text-sm text-gray-500">
         {isSignup
-          ? "One account for every Hannune service."
+          ? "Works with every Hannune API."
           : "Welcome back."}
       </p>
 

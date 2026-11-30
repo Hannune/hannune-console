@@ -1,7 +1,7 @@
 import LegalShell from "@/components/legal-shell";
 
 export const metadata = {
-  title: "Privacy Policy — Hannune",
+  title: "Privacy Policy | Hannune",
   description:
     "How Hannune collects, uses, and protects information for the Entity Resolution API. PIPA, GDPR, CCPA.",
 };

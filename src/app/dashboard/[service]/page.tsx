@@ -12,7 +12,7 @@ export async function generateMetadata({
 }) {
   const { service } = await params;
   const svc = getService(service);
-  return { title: `${svc?.name ?? "Service"} — Dashboard` };
+  return { title: `${svc?.name ?? "Service"} | Dashboard` };
 }
 
 function currentMonthUTC(): string {
@@ -129,7 +129,7 @@ export default async function ServiceDashboard({
       <section className="mt-8">
         {account.cancel_at_period_end && (
           <p className="mb-4 text-sm text-gray-500">
-            Your subscription is set to end at the close of the current billing period. You keep {tier.name} access until then.
+            Your subscription ends at the end of this billing period. You keep {tier.name} access until then.
           </p>
         )}
         <PlanSelector

@@ -13,7 +13,7 @@ export async function generateMetadata({
 }) {
   const { service } = await params;
   const svc = getService(service);
-  return { title: `${svc?.name ?? "Service"} — Docs` };
+  return { title: `${svc?.name ?? "Service"} | Docs` };
 }
 
 function Code({ children }: { children: string }) {
@@ -49,7 +49,7 @@ export default async function DocsPage({
       </nav>
 
       <h1 className="mt-6 text-3xl font-semibold tracking-tight">
-        {svc.name} — API reference
+        {svc.name} API reference
       </h1>
       <p className="mt-2 text-gray-600">{svc.description}</p>
 
@@ -73,7 +73,7 @@ export default async function DocsPage({
         <>
           <h2 className="mt-10 text-xl font-semibold">Ownership tree</h2>
           <p className="mt-2 text-gray-600">
-            <code>GET /companies/{"{identifier}"}/ownership-tree</code> —
+            <code>GET /companies/{"{identifier}"}/ownership-tree</code>:
             ownership chain up to depth 4. <code>identifier</code> = ER API
             canonical id (e.g. <code>company_545e7582</code>).
           </p>
@@ -89,7 +89,7 @@ export default async function DocsPage({
             Ownership history (time series)
           </h2>
           <p className="mt-2 text-gray-600">
-            <code>GET /companies/{"{identifier}"}/ownership-history</code> —
+            <code>GET /companies/{"{identifier}"}/ownership-history</code>:
             append-only history of every reported ownership change with
             evidence quotes from primary disclosures.
           </p>
@@ -98,7 +98,7 @@ export default async function DocsPage({
 
           <h2 className="mt-10 text-xl font-semibold">Graph stats</h2>
           <p className="mt-2 text-gray-600">
-            <code>GET /stats</code> — total companies, persons, and relations
+            <code>GET /stats</code>: total companies, persons, and relations
             currently in the graph.
           </p>
           <Code>{`curl ${base}/stats -H "Authorization: Bearer $API_KEY"`}</Code>
@@ -107,7 +107,7 @@ export default async function DocsPage({
         <>
           <h2 className="mt-10 text-xl font-semibold">Resolve one entity</h2>
           <p className="mt-2 text-gray-600">
-            <code>POST /match</code> — resolve a single surface form to a
+            <code>POST /match</code>: resolve a single surface form to a
             canonical entity. Counts as one match against your monthly quota
             when a match is found.
           </p>
@@ -137,7 +137,7 @@ export default async function DocsPage({
 
           <h2 className="mt-10 text-xl font-semibold">Check usage</h2>
           <p className="mt-2 text-gray-600">
-            <code>GET /usage</code> — current month usage and limits for your
+            <code>GET /usage</code>: current month usage and limits for your
             key.
           </p>
           <Code>{`curl ${base}/usage -H "Authorization: Bearer $API_KEY"`}</Code>
@@ -187,14 +187,14 @@ export default async function DocsPage({
       <h2 className="mt-10 text-xl font-semibold">Errors</h2>
       <ul className="mt-2 space-y-1 text-sm text-gray-600">
         <li>
-          <code>401</code> — missing or invalid API key.
+          <code>401</code>: missing or invalid API key.
         </li>
         <li>
-          <code>402</code> — monthly quota exceeded. Upgrade your plan to
+          <code>402</code>: monthly quota exceeded. Upgrade your plan to
           continue.
         </li>
         <li>
-          <code>429</code> — rate limit exceeded. Retry after a short delay.
+          <code>429</code>: rate limit exceeded. Retry after a short delay.
         </li>
       </ul>
 

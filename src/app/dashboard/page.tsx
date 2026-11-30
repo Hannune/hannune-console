@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { enabledServices } from "@/services/registry";
 import Link from "next/link";
 
-export const metadata = { title: "Dashboard — Hannune Console" };
+export const metadata = { title: "Dashboard | Hannune Console" };
 
 export default async function DashboardPage() {
   const supabase = await createClient();

@@ -77,9 +77,8 @@ export default function PlanSelector({
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       {preselectedTier && (
         <p className="mt-2 text-sm text-gray-600">
-          You picked the{" "}
           {tiers.find((t) => t.id === preselectedTier)?.name ?? preselectedTier}{" "}
-          plan. Press Choose below to go to checkout.
+          plan selected. Click Choose to go to checkout.
         </p>
       )}
 

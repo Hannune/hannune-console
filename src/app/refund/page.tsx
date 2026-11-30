@@ -1,7 +1,7 @@
 import LegalShell from "@/components/legal-shell";
 
 export const metadata = {
-  title: "Refund Policy — Hannune",
+  title: "Refund Policy | Hannune",
   description:
     "14-day money-back guarantee for Hannune's Entity Resolution API subscriptions.",
 };

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import AuthForm from "@/components/auth-form";
 
-export const metadata = { title: "Sign in — Hannune Console" };
+export const metadata = { title: "Sign in | Hannune Console" };
 
 export default function LoginPage() {
   return (

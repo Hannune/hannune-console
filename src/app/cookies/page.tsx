@@ -2,7 +2,7 @@ import LegalShell from "@/components/legal-shell";
 import CookiePreferencesButton from "@/components/cookie-preferences-button";
 
 export const metadata = {
-  title: "Cookie Policy — Hannune",
+  title: "Cookie Policy | Hannune",
   description:
     "What cookies app.hannune.ai sets, why, and how to accept or reject analytics cookies.",
 };
