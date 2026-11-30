@@ -13,10 +13,21 @@ import {
   markCanceled,
   refundSubscription,
 } from "@/lib/polar/sync";
+import { notifyAdmin } from "@/lib/notify/admin";
+
+function describe(data: Record<string, unknown>): string {
+  const id = (data as { id?: string }).id ?? "unknown";
+  const customer = (data as { customer?: { email?: string } }).customer?.email ?? "unknown";
+  return `subscription ${id}, customer ${customer}`;
+}
 
 export const POST = Webhooks({
   webhookSecret: process.env.POLAR_WEBHOOK_SECRET!,
-  onSubscriptionCreated: async (p) => grantSubscription(p.data as unknown as Record<string, unknown>),
+  onSubscriptionCreated: async (p) => {
+    const data = p.data as unknown as Record<string, unknown>;
+    await grantSubscription(data);
+    notifyAdmin("Hannune Console: new paid subscription", describe(data)).catch(() => {});
+  },
   onSubscriptionActive: async (p) => grantSubscription(p.data as unknown as Record<string, unknown>),
   onSubscriptionUncanceled: async (p) => grantSubscription(p.data as unknown as Record<string, unknown>),
   onSubscriptionUpdated: async (p) => {
@@ -25,7 +36,11 @@ export const POST = Webhooks({
     if (status === "active") await grantSubscription(p.data as unknown as Record<string, unknown>);
     else if (status === "revoked") await revokeSubscription(p.data as unknown as Record<string, unknown>);
   },
-  onSubscriptionCanceled: async (p) => markCanceled(p.data as unknown as Record<string, unknown>),
+  onSubscriptionCanceled: async (p) => {
+    const data = p.data as unknown as Record<string, unknown>;
+    await markCanceled(data);
+    notifyAdmin("Hannune Console: subscription canceled", describe(data)).catch(() => {});
+  },
   onSubscriptionRevoked: async (p) => revokeSubscription(p.data as unknown as Record<string, unknown>),
   onOrderRefunded: async (p) => refundSubscription(p.data as unknown as Record<string, unknown>),
 });

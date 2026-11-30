@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { notifySignup } from "@/app/signup/actions";
 
 type Mode = "login" | "signup";
 
@@ -50,6 +51,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         setLoading(false);
         return;
       }
+      notifySignup(email).catch(() => {});
       // Supabase Auth 에서 "Confirm email" OFF 면 가입 즉시 session 생성 → 바로 dashboard.
       // ON 이면 session 없음 → 사용자가 메일 confirm link 클릭 → /auth/callback → dashboard.
       if (data.session) {
@@ -135,9 +137,19 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           />
         </div>
         <div>
-          <label htmlFor="password" className="block text-sm font-medium">
-            Password
-          </label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="password" className="block text-sm font-medium">
+              Password
+            </label>
+            {!isSignup && (
+              <Link
+                href={`/forgot-password?next=${encodeURIComponent(next)}`}
+                className="text-sm font-medium text-olive underline"
+              >
+                Forgot password?
+              </Link>
+            )}
+          </div>
           <input
             id="password"
             type="password"
