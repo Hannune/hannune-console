@@ -9,7 +9,13 @@ import { requestMagicLink } from "@/app/login/actions";
 
 type Mode = "login" | "signup";
 
-export default function AuthForm({ mode }: { mode: Mode }) {
+export default function AuthForm({
+  mode,
+  googleEnabled = false,
+}: {
+  mode: Mode;
+  googleEnabled?: boolean;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next") || "/dashboard";
@@ -130,6 +136,25 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     setLoading(false);
   }
 
+  async function onGoogleSignIn() {
+    setLoading(true);
+    setError(null);
+    setNotice(null);
+
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
+    });
+    if (error) {
+      setError(error.message);
+      setLoading(false);
+    }
+    // on success the browser navigates to Google, so no further state change here.
+  }
+
   const isSignup = mode === "signup";
 
   return (
@@ -143,7 +168,44 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           : "Welcome back."}
       </p>
 
-      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+      {googleEnabled && (
+        <button
+          type="button"
+          onClick={onGoogleSignIn}
+          disabled={loading}
+          className="mt-8 flex w-full items-center justify-center gap-2 rounded-md border border-olive/25 px-3 py-2 text-sm font-medium hover:bg-olive/5 disabled:opacity-50"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.3h6.47c-.28 1.5-1.13 2.77-2.4 3.62v3.01h3.86c2.26-2.08 3.56-5.15 3.56-8.66z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.86-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.12-6.73-4.96H1.26v3.1C3.22 21.3 7.26 24 12 24z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.27 14.27A7.17 7.17 0 0 1 4.9 12c0-.79.14-1.56.37-2.27V6.63H1.26A11.96 11.96 0 0 0 0 12c0 1.93.46 3.76 1.26 5.37l4.01-3.1z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.22 2.7 1.26 6.63l4.01 3.1c.95-2.84 3.6-4.98 6.73-4.98z"
+            />
+          </svg>
+          Continue with Google
+        </button>
+      )}
+
+      {googleEnabled && (
+        <div className="my-4 flex items-center gap-3 text-xs text-gray-400">
+          <div className="h-px flex-1 bg-olive/15" />
+          or
+          <div className="h-px flex-1 bg-olive/15" />
+        </div>
+      )}
+
+      <form onSubmit={onSubmit} className={googleEnabled ? "space-y-4" : "mt-8 space-y-4"}>
         <div>
           <label htmlFor="email" className="block text-sm font-medium">
             Email
