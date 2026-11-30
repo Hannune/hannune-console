@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { requestPasswordReset } from "@/app/forgot-password/actions";
 
 export default function ForgotPasswordForm() {
   const searchParams = useSearchParams();
@@ -18,6 +19,13 @@ export default function ForgotPasswordForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+
+    const linkResult = await requestPasswordReset(email);
+    if (!linkResult.fallback) {
+      setSent(true);
+      setLoading(false);
+      return;
+    }
 
     const supabase = createClient();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {

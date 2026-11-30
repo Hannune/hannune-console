@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { notifySignup } from "@/app/signup/actions";
+import { notifySignup, requestSignupLink } from "@/app/signup/actions";
+import { requestMagicLink } from "@/app/login/actions";
 
 type Mode = "login" | "signup";
 
@@ -38,6 +39,20 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         const value = searchParams.get(key);
         if (value !== null && value.length > 0 && value.length <= 200) utmData[key] = value;
       }
+      // 가입 메일은 기본적으로 우리 중계(mail-relay)로 보낸다. 중계가 설정 안 돼
+      // 있을 때만(로컬/일부 환경) Supabase 기본 발송으로 돌아간다.
+      const linkResult = await requestSignupLink(email, password, next);
+      if (!linkResult.fallback) {
+        if (!linkResult.ok) {
+          setError(linkResult.message);
+          setLoading(false);
+          return;
+        }
+        setNotice("Check your inbox for a confirmation link.");
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -88,6 +103,13 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     setLoading(true);
     setError(null);
     setNotice(null);
+
+    const linkResult = await requestMagicLink(email, next);
+    if (!linkResult.fallback) {
+      setNotice("Magic link sent. Check your inbox.");
+      setLoading(false);
+      return;
+    }
 
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOtp({
