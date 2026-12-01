@@ -6,6 +6,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { notifySignup, requestSignupLink } from "@/app/signup/actions";
 import { requestMagicLink } from "@/app/login/actions";
+import { MAIL_DELIVERY_NOTICE } from "@/lib/auth/mail-notice";
 
 type Mode = "login" | "signup";
 
@@ -247,7 +248,12 @@ export default function AuthForm({
         </div>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
-        {notice && <p className="text-sm text-green-700">{notice}</p>}
+        {notice && (
+          <div>
+            <p className="text-sm text-green-700">{notice}</p>
+            <p className="mt-1 text-sm text-gray-500">{MAIL_DELIVERY_NOTICE}</p>
+          </div>
+        )}
 
         <button
           type="submit"

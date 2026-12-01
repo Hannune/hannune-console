@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { requestPasswordReset } from "@/app/forgot-password/actions";
+import { MAIL_DELIVERY_NOTICE } from "@/lib/auth/mail-notice";
 
 export default function ForgotPasswordForm() {
   const searchParams = useSearchParams();
@@ -48,9 +49,12 @@ export default function ForgotPasswordForm() {
       </p>
 
       {sent ? (
-        <p className="mt-8 text-sm text-green-700">
-          Check your inbox for a password reset link.
-        </p>
+        <div className="mt-8">
+          <p className="text-sm text-green-700">
+            Check your inbox for a password reset link.
+          </p>
+          <p className="mt-1 text-sm text-gray-500">{MAIL_DELIVERY_NOTICE}</p>
+        </div>
       ) : (
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <div>
