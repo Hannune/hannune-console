@@ -2,27 +2,9 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 
 const nextConfig: NextConfig = {
-  async redirects() {
-    return [
-      {
-        // hannune.ai/pricing.html redirects here; per-service pricing lives on
-        // the landing's service pages, so send visitors to the landing.
-        source: "/pricing",
-        destination: "/",
-        permanent: false,
-      },
-      {
-        source: "/ownership-api",
-        destination: "/ownership",
-        permanent: true,
-      },
-      {
-        source: "/ownership-api/:path*",
-        destination: "/ownership/:path*",
-        permanent: true,
-      },
-    ];
-  },
+  // Redirects for /pricing and /ownership-api* moved to src/proxy.ts:
+  // Next.js resolves next.config.ts redirects() before running the proxy,
+  // which let them bypass the maintenance-mode gate.
 };
 
 export default withSentryConfig(nextConfig, {

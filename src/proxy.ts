@@ -1,8 +1,47 @@
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
+import { maintenanceResponse } from "@/lib/maintenance";
+
+// Previously declared via next.config.ts `redirects()`, which Next.js
+// resolves at build time and applies before the proxy runs — so during
+// maintenance those paths would bypass the maintenance page. Handling them
+// here instead keeps the maintenance check authoritative.
+const STATIC_REDIRECTS: { source: string; destination: string; status: 307 | 308 }[] = [
+  // hannune.ai/pricing.html redirects here; per-service pricing lives on
+  // the landing's service pages, so send visitors to the landing.
+  { source: "/pricing", destination: "/", status: 307 },
+  { source: "/ownership-api", destination: "/ownership", status: 308 },
+];
+const PREFIX_REDIRECT = {
+  source: "/ownership-api/",
+  destination: "/ownership/",
+  status: 308 as const,
+};
 
 // Next.js 16: Middleware was renamed to Proxy. Same functionality.
 export async function proxy(request: NextRequest) {
+  const maintenance = maintenanceResponse(request);
+  if (maintenance) return maintenance;
+
+  const { pathname } = request.nextUrl;
+  const staticRedirect = STATIC_REDIRECTS.find((r) => r.source === pathname);
+  if (staticRedirect) {
+    return NextResponse.redirect(
+      new URL(staticRedirect.destination, request.url),
+      staticRedirect.status,
+    );
+  }
+  if (pathname.startsWith(PREFIX_REDIRECT.source)) {
+    return NextResponse.redirect(
+      new URL(
+        PREFIX_REDIRECT.destination +
+          pathname.slice(PREFIX_REDIRECT.source.length),
+        request.url,
+      ),
+      PREFIX_REDIRECT.status,
+    );
+  }
+
   return await updateSession(request);
 }
 
