@@ -7,9 +7,10 @@ import { maintenanceResponse } from "@/lib/maintenance";
 // maintenance those paths would bypass the maintenance page. Handling them
 // here instead keeps the maintenance check authoritative.
 const STATIC_REDIRECTS: { source: string; destination: string; status: 307 | 308 }[] = [
-  // hannune.ai/pricing.html redirects here; per-service pricing lives on
-  // the landing's service pages, so send visitors to the landing.
-  { source: "/pricing", destination: "/", status: 307 },
+  // hannune.ai/pricing.html redirects here; Entity Resolution is the only
+  // enabled service right now, so send visitors straight to its pricing
+  // section instead of the multi-service landing page.
+  { source: "/pricing", destination: "/entity-resolution#pricing", status: 307 },
   { source: "/ownership-api", destination: "/ownership", status: 308 },
 ];
 const PREFIX_REDIRECT = {

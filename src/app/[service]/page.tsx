@@ -68,7 +68,7 @@ export default async function ServicePage({
         <p className="mt-3 font-mono text-xs text-gray-400">{svc.apiBaseUrl}</p>
       </header>
 
-      <section>
+      <section id="pricing">
         <h2 className="mb-6 text-xl font-semibold">Pricing</h2>
         <div className="grid gap-5 md:grid-cols-3 lg:grid-cols-5">
           {svc.tiers.map((t) => (

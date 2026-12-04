@@ -4,7 +4,11 @@ FROM node:20-slim
 WORKDIR /app
 
 # deps are installed against the mounted source at runtime (see docker-compose).
-# Keeping the image lean; node_modules lives on a named volume.
+# Keeping the image lean; node_modules lives on a named volume. The volume's
+# mount point inherits this directory's ownership on first use, so it must be
+# owned by uid 1000 (the "node" user) before the volume is attached — compose
+# always runs this image with --user 1000:1000 (root execution is forbidden).
+RUN mkdir -p /app/node_modules && chown -R node:node /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
 EXPOSE 3000
